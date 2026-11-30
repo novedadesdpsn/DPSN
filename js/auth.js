@@ -24,8 +24,28 @@ const DEMO_MODE = (typeof firebaseConfig !== "undefined") &&
 
 const DOMINIO_INTERNO = "dpsn.pna.gob.ar";
 
+// Páginas de inicio según la dirección elegida en el login. Un mismo
+// usuario puede tener acceso a una sola, o a las dos (ver "direcciones"
+// en el perfil de cada usuario, más abajo).
+const DASHBOARD_POR_DIRECCION = {
+  DPSN: "dashboard.html",
+  DPAM: "dashboard-dpam.html"
+};
+
 const DEMO_USUARIOS = {
-  "30123456": { clave: "demo1234", perfil: USUARIO_DEMO }
+  "30123456": { clave: "demo1234", perfil: USUARIO_DEMO },
+  // Usuario de prueba para la Dirección de Protección Ambiental, mientras
+  // no haya usuarios reales de DPAM cargados en Firebase.
+  "40999999": {
+    clave: "demodpam",
+    perfil: {
+      nombre: "Astorga (demo DPAM)",
+      jerarquia: "OP",
+      administradorGlobal: false,
+      permisos: { guardias: "admin" },
+      direcciones: ["DPAM"]
+    }
+  }
 };
 
 function dniAEmailInterno(dni) {
@@ -49,17 +69,29 @@ function cerrarSesion() {
   window.location.href = "index.html";
 }
 
-async function iniciarSesion(dni, clave, mostrarError) {
+/**
+ * direccion: "DPSN" | "DPAM" — cuál de los 2 escudos eligió la persona en el
+ * login. Además de validar DNI/contraseña, se chequea que esa persona tenga
+ * esa dirección habilitada (ver direccionesPermitidas() en roles.js); si no,
+ * se rechaza el ingreso aunque la contraseña sea correcta.
+ */
+async function iniciarSesion(dni, clave, mostrarError, direccion) {
   const dniLimpio = dni.trim();
+  const destino = DASHBOARD_POR_DIRECCION[direccion] || DASHBOARD_POR_DIRECCION.DPSN;
+  const nombreDireccion = direccion === "DPAM" ? "Protección Ambiental (DPAM)" : "Seguridad de la Navegación (DPSN)";
 
   if (DEMO_MODE) {
     const u = DEMO_USUARIOS[dniLimpio];
-    if (u && u.clave === clave) {
-      guardarSesion({ dni: dniLimpio, ...u.perfil });
-      window.location.href = "dashboard.html";
-    } else {
-      mostrarError("DNI o contraseña incorrectos. (Modo demo: usá 30123456 / demo1234)");
+    if (!u || u.clave !== clave) {
+      mostrarError("DNI o contraseña incorrectos. (Modo demo: DPSN = 30123456/demo1234 — DPAM = 40999999/demodpam)");
+      return;
     }
+    if (!direccionesPermitidas(u.perfil).includes(direccion)) {
+      mostrarError(`Tu usuario no tiene acceso a ${nombreDireccion}.`);
+      return;
+    }
+    guardarSesion({ dni: dniLimpio, ...u.perfil });
+    window.location.href = destino;
     return;
   }
 
@@ -73,8 +105,14 @@ async function iniciarSesion(dni, clave, mostrarError) {
       await auth.signOut();
       return;
     }
-    guardarSesion({ dni: dniLimpio, uid: cred.user.uid, ...doc.data() });
-    window.location.href = "dashboard.html";
+    const perfil = doc.data();
+    if (!direccionesPermitidas(perfil).includes(direccion)) {
+      mostrarError(`Tu usuario no tiene acceso a ${nombreDireccion}.`);
+      await auth.signOut();
+      return;
+    }
+    guardarSesion({ dni: dniLimpio, uid: cred.user.uid, ...perfil });
+    window.location.href = destino;
   } catch (err) {
     mostrarError("No se pudo iniciar sesión. Verificá el DNI y la contraseña.");
   }
