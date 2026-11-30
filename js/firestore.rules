@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Perfiles de usuario: cualquier persona logueada puede leer su
+    // propio perfil (y el de otros, por simplicidad); la carga y edición
+    // de usuarios se hace a mano desde la consola de Firebase, no desde
+    // la app — por eso "write" queda cerrado acá.
+    match /usuarios/{uid} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Datos del parte diario: solo puede escribir quien tenga permiso
+    // de administrador (administradorGlobal, o permisos.guardias =
+    // "admin") según su propio documento en /usuarios. Cualquier
+    // usuario logueado puede leer, aunque sea de solo lectura.
+    match /parteDiario/{seccion} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true ||
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.permisos.guardias == 'admin'
+      );
+    }
+
+    // Historial archivado (una foto por día, generada automáticamente
+    // al exportar el PDF). Mismo criterio que el parte diario.
+    match /historialPartes/{fecha} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true ||
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.permisos.guardias == 'admin'
+      );
+    }
+
+    // Precargas privadas: cada usuario lee y escribe SOLO las suyas
+    // (el documento se llama como su uid). Nadie más las ve.
+    match /precargasUsuario/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Foto de perfil: cada usuario puede subir/cambiar SOLO la suya
+    // (documento con su propio uid). Cualquier usuario logueado puede
+    // leer cualquier foto (para poder mostrarla, por ejemplo, en una
+    // futura lista de personal). Separado de /usuarios a propósito,
+    // para no tocar esa colección (que guarda permisos) y no darle
+    // a nadie más permiso de escritura que el de su propia foto.
+    match /fotosPerfil/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Puntos de restauración (copias completas del parte, automáticas
+    // y manual). Solo administradores pueden leer, crear y borrar.
+    match /puntosRestauracion/{punto} {
+      allow read, write: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true ||
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.permisos.guardias == 'admin'
+      );
+    }
+
+    // Log de auditoría (quién modificó qué sección y cuándo). Es un
+    // registro de solo agregar: cualquier usuario autenticado puede
+    // crear una entrada (la app la genera sola, no la escribe la
+    // persona a mano), nadie puede editarla ni borrarla, y solo los
+    // administradores globales pueden leer el historial completo.
+    // La misma colección sirve para DPSN y DPAM: cada entrada lleva
+    // un campo "direccion" para poder filtrarlas por sistema.
+    match /auditoria/{entrada} {
+      allow read: if request.auth != null &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------
+    // DPAM — mismas reglas que las de arriba, en colecciones propias
+    // para que nunca se pisen con las de DPSN (ni siquiera para el
+    // Director, que tiene acceso a ambas direcciones).
+    // ------------------------------------------------------------
+    match /parteDiarioDpam/{seccion} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true ||
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.permisos.guardias == 'admin'
+      );
+    }
+
+    match /historialPartesDpam/{fecha} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true ||
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.permisos.guardias == 'admin'
+      );
+    }
+
+    match /precargasUsuarioDpam/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /puntosRestauracionDpam/{punto} {
+      allow read, write: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.administradorGlobal == true ||
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.permisos.guardias == 'admin'
+      );
+    }
+  }
+}

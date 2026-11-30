@@ -21,13 +21,15 @@ const DATOS_EJEMPLO_DPAM = {
     guardiaEntrante: 'OP Astorga'
   },
 
-  // ---------- Novedades de índole ambiental (texto libre por origen) ----------
+  // ---------- Novedades de índole ambiental (bloques de texto libre por origen) ----------
+  // Misma estructura de "bloques modulares" (texto/tabla) que Oficinas, para
+  // poder agregar/editar/borrar desde el dashboard.
   novedadesAmbientales: [
     {
+      tipoBloque: 'texto',
       origen: 'SANT',
-      referencia: 'GFH 172351/NOV/2026 — IF-2026-111446238-APN-SANT#PNA',
-      titulo: 'Finalización Audiencia Pública Proyecto "ARGENTINA LNG" (R.N.)',
-      texto: 'Continuando IF-2026-110964114-APN-SANT#PNA de fecha 16/11/2026, el 17/NOV/2026 a las 09:15 h se dio inicio a la segunda jornada de la Audiencia Pública del proyecto "ARGENTINA LNG", en el Gimnasio Municipal "Vuta Mahuida" de Sierra Grande, Río Negro (fuera de jurisdicción). Participaron el Jefe de SANT, el Jefe de la Prefectura Punta Colorada (SP Jorge A. MARTÍNEZ) y el Jefe de ESSA (OP Fabián A. VEGA ÁLVAREZ). Expusieron la consultora "ERM" (estudios de impacto ambiental y social del Complejo Industrial Río Negro y las unidades FLNG) y el GIASEMyC (informe técnico-científico sobre el Golfo San Matías). Manifestación pacífica de UOCRA en el exterior (~100 personas), sin alteraciones al orden público. Siendo las 20:30 h la comitiva SANT/ESSA arribó a San Antonio Oeste, S/N.'
+      titulo: 'Finalización Audiencia Pública Proyecto "ARGENTINA LNG" (R.N.) — Ref: GFH 172351/NOV/2026, IF-2026-111446238-APN-SANT#PNA',
+      contenido: 'Continuando IF-2026-110964114-APN-SANT#PNA de fecha 16/11/2026, el 17/NOV/2026 a las 09:15 h se dio inicio a la segunda jornada de la Audiencia Pública del proyecto "ARGENTINA LNG", en el Gimnasio Municipal "Vuta Mahuida" de Sierra Grande, Río Negro (fuera de jurisdicción). Participaron el Jefe de SANT, el Jefe de la Prefectura Punta Colorada (SP Jorge A. MARTÍNEZ) y el Jefe de ESSA (OP Fabián A. VEGA ÁLVAREZ). Expusieron la consultora "ERM" (estudios de impacto ambiental y social del Complejo Industrial Río Negro y las unidades FLNG) y el GIASEMyC (informe técnico-científico sobre el Golfo San Matías). Manifestación pacífica de UOCRA en el exterior (~100 personas), sin alteraciones al orden público. Siendo las 20:30 h la comitiva SANT/ESSA arribó a San Antonio Oeste, S/N.'
     }
   ],
 
