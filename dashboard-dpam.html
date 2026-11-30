@@ -14,12 +14,48 @@
       <div class="escudo-mini"><a href="https://www.argentina.gob.ar/prefecturanaval" target="_blank" rel="noopener" title="Ir a la página de Prefectura Naval Argentina"><img src="assets/icon-004-dpam-escudo.png" alt="Dirección de Protección Ambiental"></a></div>
     </div>
     <div class="usuario-info">
-      <a href="https://gis.prefecturanaval.gob.ar/gc" target="_blank" rel="noopener" class="btn-topbar" title="Abre en otra pestaña">Guardacostas 4.0</a>
+      <button type="button" id="btnDeshacerDpam" class="btn-topbar" disabled title="No hay cambios para deshacer">↶ Deshacer</button>
+      <button type="button" id="btnRehacerDpam" class="btn-topbar" disabled title="No hay cambios para rehacer">↷ Rehacer</button>
+      <button type="button" id="btnVistaPreviaDpam" class="btn-topbar" title="Genera el PDF con lo cargado hasta ahora, solo para mirarlo">Vista previa</button>
+      <button type="button" id="btnExportarGlobalDpam" class="btn-topbar btn-topbar-primario">Exportar PDF</button>
+
+      <div class="menu-despl" id="menuLinksDpam">
+        <button type="button" class="btn-topbar" id="btnToggleLinksDpam" title="Links de interés">
+          Links de interés
+          <svg class="icono-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="panel-despl oculto" id="panelLinksDpam">
+          <a href="https://gis.prefecturanaval.gob.ar/gc" target="_blank" rel="noopener" class="item-despl" title="Abre en otra pestaña">
+            Guardacostas 4.0
+            <svg class="nota-item" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+          </a>
+          <button type="button" id="btnPDFsArchivadosDpam" class="item-despl oculto" title="Todavía no está conectado el guardado en Drive para DPAM">PDFs archivados</button>
+          <button type="button" id="btnActividadDpam" class="item-despl oculto" onclick="abrirModalAuditoriaDpam()">Actividad</button>
+          <button type="button" id="btnRestauracionDpam" class="item-despl">Restauración</button>
+        </div>
+      </div>
 
       <div class="menu-despl" id="menuUsuarioDpam">
-        <button type="button" class="btn-avatar" id="btnToggleUsuarioDpam" title="Mi cuenta">👤 <span id="nombreUsuarioDpam"></span></button>
-        <div class="panel-despl oculto" id="panelUsuarioDpam">
-          <button type="button" class="item-despl item-despl-peligro" id="btnCerrarSesionDpam">Cerrar sesión</button>
+        <button type="button" class="btn-avatar" id="btnToggleUsuarioDpam" title="Mi cuenta">
+          <span class="avatar-chip" id="avatarChipDpam">—</span>
+        </button>
+        <div class="panel-despl panel-usuario oculto" id="panelUsuarioDpam">
+          <div class="panel-usuario-cabecera">
+            <div class="avatar-grande-wrap">
+              <span class="avatar-grande" id="avatarGrandeDpam">—</span>
+              <button type="button" class="avatar-editar" id="btnCambiarFotoDpam" title="Cambiar foto de perfil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+              </button>
+              <input type="file" id="inputFotoPerfilDpam" accept="image/*" class="oculto">
+            </div>
+            <div class="panel-usuario-nombre" id="nombreUsuarioDpam">—</div>
+            <span class="rol-pill" id="rolPillDpam">—</span>
+          </div>
+          <div class="panel-usuario-acciones">
+            <button type="button" id="btnCambiarClaveDpam" class="item-despl oculto" onclick="uiCambiarContrasena()">Cambiar contraseña</button>
+            <div class="divisor-despl"></div>
+            <button type="button" id="btnCerrarSesionDpam" class="item-despl item-despl-peligro">Cerrar sesión</button>
+          </div>
         </div>
       </div>
     </div>
@@ -35,10 +71,16 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/roles.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/jerarquias.js"></script>
 <script src="js/datos-ejemplo-dpam.js"></script>
+<script src="js/datos-guardia-dpam.js"></script>
+<script src="js/pdf-export-dpam.js"></script>
+<script src="js/auditoria-dpam.js"></script>
 <script src="js/app-dpam.js"></script>
 <script>iniciarDashboardDpam();</script>
 </body>
