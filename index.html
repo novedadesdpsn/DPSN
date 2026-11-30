@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Novedades DPSN — Ingreso</title>
+<title>Novedades PNA — Ingreso</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,16 +13,28 @@
 
     <div class="login-glow" id="loginGlow"></div>
 
-    <div class="login-logo-central" id="loginLogo">
-      <img src="assets/icon-003-dpsn-3d.png" alt="Dirección de Policía de Seguridad de la Navegación">
-      <div class="login-identidad">
-        <div class="login-identidad-eyebrow">Prefectura Naval Argentina</div>
-        <div class="login-identidad-sub">Dirección de Policía de Seguridad de la Navegación</div>
-      </div>
+    <div class="login-selector" id="loginSelector">
+
+      <button type="button" class="login-opcion" id="opcionDPAM" data-direccion="DPAM">
+        <img src="assets/icon-004-dpam-escudo.png" alt="Dirección de Protección Ambiental">
+        <div class="login-identidad">
+          <div class="login-identidad-eyebrow">Prefectura Naval Argentina</div>
+          <div class="login-identidad-sub">Dirección de Protección Ambiental</div>
+        </div>
+      </button>
+
+      <button type="button" class="login-opcion seleccionada" id="opcionDPSN" data-direccion="DPSN">
+        <img src="assets/icon-003-dpsn-3d.png" alt="Dirección de Policía de Seguridad de la Navegación">
+        <div class="login-identidad">
+          <div class="login-identidad-eyebrow">Prefectura Naval Argentina</div>
+          <div class="login-identidad-sub">Dirección de Policía de Seguridad de la Navegación</div>
+        </div>
+      </button>
+
     </div>
 
     <div class="login-card" id="loginCard">
-      <div class="login-card-titulo">Iniciar sesión</div>
+      <div class="login-card-titulo">Iniciar sesión — <span id="loginCardDireccion">DPSN</span></div>
 
       <div class="login-error" id="loginError"></div>
 
@@ -49,12 +61,20 @@
 <script src="js/roles.js"></script>
 <script src="js/auth.js"></script>
 <script>
-  if (obtenerSesion()) {
-    window.location.href = "dashboard.html";
+  // Dirección elegida en este momento (DPSN preseleccionada por defecto:
+  // el que entra sin tocar nada, entra como DPSN, como ya era antes).
+  let direccionElegida = 'DPSN';
+
+  const sesionExistente = obtenerSesion();
+  if (sesionExistente) {
+    // Si ya había sesión abierta, la mandamos directo a SU dashboard
+    // (no siempre es DPSN: puede ser una sesión de DPAM).
+    const direccionSesion = (sesionExistente.direcciones && sesionExistente.direcciones[0]) || 'DPSN';
+    window.location.href = DASHBOARD_POR_DIRECCION[direccionSesion] || 'dashboard.html';
   }
 
-  // Animación de entrada: el escudo aparece centrado y, después de
-  // una pausa, se corre a la izquierda y achica mientras aparece la
+  // Animación de entrada: los escudos aparecen centrados y, después de
+  // una pausa, se corren a la izquierda y achican mientras aparece la
   // tarjeta de login a la derecha. Ya vista una vez en esta pestaña,
   // no se repite (arranca directo en la posición final).
   const stage = document.getElementById('loginStage');
@@ -67,6 +87,24 @@
       sessionStorage.setItem('novedades_dpsn_intro_vista', '1');
     }, 1400);
   }
+
+  // ---- Selector de dirección ----
+  const opcionDPAM = document.getElementById('opcionDPAM');
+  const opcionDPSN = document.getElementById('opcionDPSN');
+  const loginCardDireccion = document.getElementById('loginCardDireccion');
+  const loginCard = document.getElementById('loginCard');
+
+  function elegirDireccion(direccion) {
+    direccionElegida = direccion;
+    opcionDPAM.classList.toggle('seleccionada', direccion === 'DPAM');
+    opcionDPSN.classList.toggle('seleccionada', direccion === 'DPSN');
+    loginCardDireccion.textContent = direccion;
+    loginCard.classList.toggle('acento-dpam', direccion === 'DPAM');
+    errorBox.style.display = 'none';
+  }
+
+  opcionDPAM.addEventListener('click', () => elegirDireccion('DPAM'));
+  opcionDPSN.addEventListener('click', () => elegirDireccion('DPSN'));
 
   const form = document.getElementById('formLogin');
   const errorBox = document.getElementById('loginError');
@@ -81,7 +119,7 @@
     errorBox.style.display = 'none';
     const dni = document.getElementById('dni').value;
     const clave = document.getElementById('clave').value;
-    iniciarSesion(dni, clave, mostrarError);
+    iniciarSesion(dni, clave, mostrarError, direccionElegida);
   });
 </script>
 </body>
