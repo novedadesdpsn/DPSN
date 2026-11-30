@@ -590,4 +590,12 @@ table.tabla-datos td.col-personal-curso .fila-persona-curso + .fila-persona-curs
   background: var(--acento); color:#fff; border-color: var(--acento);
 }
 
+/* Tarjetas-resumen de Inicio que son además un botón (llevan a la pestaña). */
+button.stat-clicable{
+  font: inherit; cursor:pointer; transition: transform .12s, box-shadow .12s;
+}
+button.stat-clicable:hover{ transform: translateY(-2px); box-shadow: 0 4px 12px rgba(11,22,38,0.12); }
+.stat-num{ font-size:30px; font-weight:700; color:var(--azul-marino); font-family: var(--fuente-display); }
+.stat-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.3px; color:var(--gris-700); margin-top:5px; }
+
 #btnDeshacer:disabled, #btnRehacer:disabled{ opacity:.45; cursor:default; }
