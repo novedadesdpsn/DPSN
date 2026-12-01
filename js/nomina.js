@@ -13,7 +13,7 @@ const NOMINA_JEFES_SERVICIO = [
   'OP ZACARIAS TONIOLO, Sergio Adriel',
   'OP PICCOLI, Leonardo Agustin',
   'OP RODAS, Alejandro Nicolas',
-  'OX SALINAS, Tamara Noemi'
+  'OP SALINAS, Tamara Noemi'
 ];
 
 const NOMINA_AYUDANTES_GUARDIA = [
