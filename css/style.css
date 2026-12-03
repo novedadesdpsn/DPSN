@@ -394,7 +394,6 @@ button{font-family:inherit; cursor:pointer;}
 .tag.abierto{ background:#fef3e0; color:var(--ambar); }
 .tag.pendiente{ background:#fef3e0; color:var(--ambar); }
 .tag.cerrado{ background:#e7f8f3; color:var(--acento); }
-.tag.cic{ background:#ffe4e8; color:var(--coral); font-weight:700; }
 
 table.tabla-datos{ width:100%; border-collapse:collapse; font-size:12.5px; }
 table.tabla-datos th{
