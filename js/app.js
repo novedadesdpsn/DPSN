@@ -48,13 +48,6 @@ function contarInspeccionesGrupo(grupo) {
   return n;
 }
 
-/** Cuántas inspecciones PSC de hoy tienen tildado "¿Se hizo CIC?". */
-function contarCIC(grupo) {
-  let n = 0;
-  Object.values(grupo.porDependencia).forEach(lista => { lista.forEach(i => { if (i.cic) n++; }); });
-  return n;
-}
-
 function calcularTotalesExtraordinarias() {
   const arg = D.inspeccionesExtraordinarias.argentina;
   const ext = D.inspeccionesExtraordinarias.extranjera;
@@ -183,7 +176,6 @@ function renderInspeccionesPorDependencia(bloque, contexto) {
             ${insp.tipo === 'seguimiento'
               ? `<span class="tag seguimiento">IS de ID Fecha ${esc(insp.fechaInspMasDetallada || '—')}</span>`
               : tagTipo(insp.tipo)}
-            ${insp.cic ? '<span class="tag cic">CIC</span>' : ''}
             <strong>${esc(insp.buque.tipo)} "${esc(insp.buque.nombre)}"</strong>
             (${esc(insp.buque.matricula)}) — B/${esc(insp.buque.bandera)}
           </div>
@@ -272,9 +264,6 @@ function renderExtraordinarias() {
 function renderEstadoRectorPuerto() {
   normalizarResumenPSC();
   const rp = D.estadoRectorPuerto.resumen;
-  normalizarCIC();
-  const cic = D.estadoRectorPuerto.cic;
-  const cicDiario = contarCIC(D.estadoRectorPuerto);
   const inspeccionadosDiario = calcularInspeccionadosPSC();
   const buquesIngresadosTotal = (rp.buquesIngresadosAnualPrevio || 0) + (rp.buquesIngresadosDiario || 0);
   const factiblesAnual = (rp.factiblesAnualPrevio || 0) + (rp.factiblesDiario || 0);
@@ -285,18 +274,6 @@ function renderEstadoRectorPuerto() {
       <h2>Inspecciones por Estado Rector del Puerto</h2>
       ${!SOLO_LECTURA_ACTUAL ? `<button class="btn-primario" type="button" style="margin-bottom:12px;" onclick="uiAgregarInspeccionPSC()">+ Agregar inspección</button>` : ''}
       ${renderInspeccionesPorDependencia(D.estadoRectorPuerto, 'psc')}
-    </div>
-    <div class="tarjeta">
-      <h2 style="text-align:center; text-transform:uppercase; font-size:13px;">${esc(cic.titulo)}</h2>
-      <p style="text-align:center; font-weight:600; margin-top:-6px; margin-bottom:12px;">${esc(cic.vigencia)}</p>
-      <table class="tabla-datos">
-        <thead><tr><th>Diario</th><th>Total</th></tr></thead>
-        <tbody><tr><td>${cicDiario || '--'}</td><td>${(cic.totalPrevio || 0) + cicDiario}</td></tr></tbody>
-      </table>
-      <p style="font-size:11.5px; color:var(--gris-500); margin-top:10px;">
-        "Diario" se suma solo con cada inspección de hoy que tenga tildado "¿Se hizo CIC?". El "Total" se calcula solo (acumulado previo + lo de hoy) y pasa a formar parte del acumulado al Finalizar Guardia.
-      </p>
-      ${!SOLO_LECTURA_ACTUAL ? `<button class="btn-secundario" type="button" style="margin-top:10px;" onclick="uiEditarCIC()">Editar</button>` : ''}
     </div>
     <div class="tarjeta">
       <h2>Resumen PSC (Port State Control)</h2>

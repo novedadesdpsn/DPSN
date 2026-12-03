@@ -86,28 +86,6 @@ function normalizarResumenPSC() {
   return cambio;
 }
 
-/** Asegura que exista el cuadro de la CIC, aunque lo guardado sea de antes de agregarlo.
- *  totalPrevio es el acumulado hasta ayer; el TOTAL que se ve en pantalla/PDF es
- *  totalPrevio + lo cargado hoy (CIC diario). Migra el viejo campo "total" (manual) si existía. */
-function normalizarCIC() {
-  if (!D.estadoRectorPuerto) return false;
-  if (!D.estadoRectorPuerto.cic || typeof D.estadoRectorPuerto.cic !== 'object') {
-    D.estadoRectorPuerto.cic = {
-      titulo: 'CIC “CAMPAÑA DE INSPECCIONES CONCENTRADAS 2026 SOBRE “SUJECIÓN DE LA CARGA”',
-      vigencia: '01/09/2026 al 30/11/2026',
-      totalPrevio: 0
-    };
-    return true;
-  }
-  const c = D.estadoRectorPuerto.cic;
-  if (typeof c.totalPrevio !== 'number') {
-    c.totalPrevio = typeof c.total === 'number' ? c.total : 0;
-    delete c.total;
-    return true;
-  }
-  return false;
-}
-
 /**
  * Precargas (licencias e inspecciones técnicas previstas) pendientes de confirmar.
  * Son PRIVADAS de cada usuario: no forman parte del parte compartido (no están en
@@ -234,7 +212,7 @@ async function hidratarDatosGuardia() {
     } else {
       persistirDatosGuardia();
     }
-    if (normalizarOficinas() || normalizarLicencias() || normalizarCIC() || normalizarResumenPSC() || normalizarCursos()) persistirDatosGuardia();
+    if (normalizarOficinas() || normalizarLicencias() || normalizarResumenPSC() || normalizarCursos()) persistirDatosGuardia();
     inicializarEstadoConocido();
     await cargarPrecargasPrivadas();
     return;
@@ -254,7 +232,7 @@ async function hidratarDatosGuardia() {
     }
   }));
 
-  if (normalizarOficinas() || normalizarLicencias() || normalizarCIC() || normalizarResumenPSC() || normalizarCursos()) persistirDatosGuardia();
+  if (normalizarOficinas() || normalizarLicencias() || normalizarResumenPSC() || normalizarCursos()) persistirDatosGuardia();
   inicializarEstadoConocido();
   await cargarPrecargasPrivadas();
   activarEscuchaEnVivo();
@@ -451,7 +429,6 @@ function uiAgregarInspeccionPSC() {
     titulo: 'Agregar inspección PSC',
     etiquetasTipo: { inicial: 'IISD — Inicial sin deficiencias', detallada: 'IICD — Inicial con deficiencia', seguimiento: 'IS — Seguimiento' },
     incluirCategoria: false,
-    incluirCIC: true,
     incluirBarcazas: false,
     listaCodigos: CODIGOS_MEDIDAS_PSC,
     onGuardar: (datos) => {
@@ -470,7 +447,6 @@ function uiEditarInspeccionPSC(dependencia, indice) {
     titulo: 'Editar inspección PSC',
     etiquetasTipo: { inicial: 'IISD — Inicial sin deficiencias', detallada: 'IICD — Inicial con deficiencia', seguimiento: 'IS — Seguimiento' },
     incluirCategoria: false,
-    incluirCIC: true,
     incluirBarcazas: false,
     listaCodigos: CODIGOS_MEDIDAS_PSC,
     valores: { ...actual, dependencia },
@@ -1390,29 +1366,6 @@ function uiEditarResumenPSC() {
       inspeccionadosManual: datos.inspeccionadosManual.trim() === '' ? null : (parseInt(datos.inspeccionadosManual, 10) || 0),
       factiblesAnualPrevio: parseInt(datos.factiblesAnualPrevio, 10) || 0,
       inspeccionadosAnualPrevio: parseInt(datos.inspeccionadosAnualPrevio, 10) || 0
-    };
-    persistirDatosGuardia();
-    refrescarPestanaActual();
-  });
-}
-
-/** CIC (Campaña de Inspecciones Concentradas): título y vigencia de la campaña vigente.
- *  El TOTAL que se ve en el cuadro y en el PDF se calcula solo (totalPrevio + lo cargado hoy);
- *  acá solo se edita "totalPrevio" (el acumulado hasta ayer), por si hace falta corregirlo.
- *  El "diario" no se edita acá: se suma solo a partir del checkbox "¿Se hizo CIC?" en cada
- *  inspección, y al Finalizar Guardia ese diario pasa a sumarse dentro de totalPrevio. */
-function uiEditarCIC() {
-  normalizarCIC();
-  const c = D.estadoRectorPuerto.cic;
-  abrirModalFormulario('Editar CIC', [
-    { id: 'titulo', label: 'Título de la campaña' },
-    { id: 'vigencia', label: 'Vigencia (ej: 01/09/2026 al 30/11/2026)' },
-    { id: 'totalPrevio', label: 'Total acumulado previo (hasta ayer, sin contar hoy)' }
-  ], { titulo: c.titulo, vigencia: c.vigencia, totalPrevio: String(c.totalPrevio || 0) }, (datos) => {
-    D.estadoRectorPuerto.cic = {
-      titulo: datos.titulo.trim(),
-      vigencia: datos.vigencia.trim(),
-      totalPrevio: parseInt(datos.totalPrevio, 10) || 0
     };
     persistirDatosGuardia();
     refrescarPestanaActual();

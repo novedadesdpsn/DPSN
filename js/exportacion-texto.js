@@ -60,9 +60,6 @@ function textoExtraordinarias() {
 function textoEstadoRectorPuerto() {
   normalizarResumenPSC();
   const rp = D.estadoRectorPuerto.resumen;
-  normalizarCIC();
-  const cic = D.estadoRectorPuerto.cic;
-  const cicDiario = contarCIC(D.estadoRectorPuerto);
   const inspeccionadosDiario = calcularInspeccionadosPSC();
   const buquesIngresadosTotal = (rp.buquesIngresadosAnualPrevio || 0) + (rp.buquesIngresadosDiario || 0);
   const factiblesAnual = (rp.factiblesAnualPrevio || 0) + (rp.factiblesDiario || 0);
@@ -73,18 +70,6 @@ function textoEstadoRectorPuerto() {
       titulo: 'Inspecciones por Estado Rector del Puerto',
       referencias: REFERENCIAS_PSC_TEXTO,
       contenido: { tipo: 'inspecciones', grupo: D.estadoRectorPuerto, familia: 'psc' }
-    },
-    {
-      titulo: '',
-      contenido: {
-        tipo: 'tablas',
-        tablas: [{
-          titulo: `${cic.titulo} ${cic.vigencia}`,
-          tituloDentro: true,
-          columnas: ['Diario', 'Total'],
-          filas: [[cicDiario || '--', (cic.totalPrevio || 0) + cicDiario]]
-        }]
-      }
     },
     {
       titulo: 'Resumen PSC',

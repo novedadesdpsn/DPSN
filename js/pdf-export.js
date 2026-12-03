@@ -436,9 +436,8 @@ function generarPDF(nombreArchivo, tituloVisible, subtitulo, secciones, opciones
       grupo.porDependencia[dep].forEach(insp => {
         const listaCod = familia === 'psc' ? CODIGOS_MEDIDAS_PSC : CODIGOS_MEDIDAS;
         const marcaDe = (x) => {
-          const cic = x.cic ? ' + CIC' : '';
-          if (familia === 'psc') return x.tipo === 'inicial' ? `(IISD${cic})` : x.tipo === 'detallada' ? `(IICD${cic})` : `(IS de ID Fecha ${x.fechaInspMasDetallada || '—'}${cic})`;
-          return x.tipo === 'inicial' ? `(II${cic})` : x.tipo === 'detallada' ? `(ID${cic})` : x.tipo === 'averia' ? `(IA${cic})` : `(IS de ID Fecha ${x.fechaInspMasDetallada || '—'}${cic})`;
+          if (familia === 'psc') return x.tipo === 'inicial' ? '(IISD)' : x.tipo === 'detallada' ? '(IICD)' : `(IS de ID Fecha ${x.fechaInspMasDetallada || '—'})`;
+          return x.tipo === 'inicial' ? '(II)' : x.tipo === 'detallada' ? '(ID)' : x.tipo === 'averia' ? '(IA)' : `(IS de ID Fecha ${x.fechaInspMasDetallada || '—'})`;
         };
         const esConvoy = insp.categoria === 'convoyesExtr' || insp.categoria === 'convoyArgentino';
         let tituloTexto;
