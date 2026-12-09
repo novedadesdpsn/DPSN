@@ -143,7 +143,7 @@ function persistirPrecargas() {
 
 function filasRNBUVacias() {
   const f = (nroOrden) => ({ nroOrden, matr: 0, tran: 0, vent: 0, medJud: 0, cbioMotor: 0, otros: 0 });
-  return { buscarBuque: f(1), ingresarGde: f(2), verificar: f(3), cargarDatos: f(5), calificarDocumentacion: f(6), generarAsiento: f(7), aprobarFolio: f(8), corregirDatosSib: f(10), darSalida: f(11) };
+  return { buscarBuque: f(1), ingresarGde: f(2), verificar: f(3), seleccionarRnbuTnav: f(4), cargarDatos: f(5), calificarDocumentacion: f(6), generarAsiento: f(7), aprobarFolio: f(8), corregirDatosSib: f(10), darSalida: f(11) };
 }
 
 function normalizarOficinas() {
@@ -192,6 +192,12 @@ function normalizarOficinas() {
       // Fila nueva "Calificar Documentación" (nro. orden 6): se agrega sin tocar
       // los números que ya estaban cargados en las demás filas.
       o.registroNacionalBuques.filas.calificarDocumentacion = { nroOrden: 6, matr: 0, tran: 0, vent: 0, medJud: 0, cbioMotor: 0, otros: 0 };
+      corregido = true;
+    }
+    if (!o.registroNacionalBuques.filas.seleccionarRnbuTnav) {
+      // Fila nueva "Seleccionar RNBU o TNAV" (nro. orden 4): se agrega sin tocar
+      // los números que ya estaban cargados en las demás filas.
+      o.registroNacionalBuques.filas.seleccionarRnbuTnav = { nroOrden: 4, matr: 0, tran: 0, vent: 0, medJud: 0, cbioMotor: 0, otros: 0 };
       corregido = true;
     }
   }
