@@ -108,6 +108,146 @@ function _parsearExcelSimple(workbook) {
   return { ok: false };
 }
 
+// ---------- Guardias Pasiva ----------
+
+function _detectarColumnasGuardiasPasiva(headerRow) {
+  const mapa = {};
+  (headerRow || []).forEach((h, i) => {
+    const t = _normTxtImportar(h);
+    if (!t) return;
+    if (mapa.jerarquia === undefined && t.includes('JER')) mapa.jerarquia = i;
+    else if (mapa.nombre === undefined && (t.includes('APELLIDO') || t.includes('NOMBRE'))) mapa.nombre = i;
+    else if (mapa.desde === undefined && t.includes('DESDE')) mapa.desde = i;
+    else if (mapa.hasta === undefined && t.includes('HASTA')) mapa.hasta = i;
+    else if (mapa.telefono === undefined && t.includes('TELEFON')) mapa.telefono = i;
+  });
+  return mapa;
+}
+
+// Busca, en las filas previas al encabezado de columnas, un título tipo
+// "GUARDIAS PASIVA MES DE DICIEMBRE" y, en las filas posteriores a los
+// datos, la nota al pie ("Las guardias son de Lunes a Domingo..."). Ninguno
+// de los dos es obligatorio: si no aparecen, se deja el título/nota actual.
+function _detectarTituloYNotaGuardiasPasiva(filas, filaHeader, filaFinDatosExclusiva) {
+  let titulo, nota;
+  for (let r = 0; r < filaHeader; r++) {
+    const texto = (filas[r] || []).map(c => String(c == null ? '' : c).trim()).filter(Boolean).join(' ');
+    if (!texto) continue;
+    const t = _normTxtImportar(texto);
+    if (t.includes('GUARDIA') && t.includes('PASIV')) { titulo = texto.toUpperCase(); break; }
+  }
+  for (let r = filaFinDatosExclusiva; r < filas.length; r++) {
+    const texto = (filas[r] || []).map(c => String(c == null ? '' : c).trim()).filter(Boolean).join(' ');
+    if (!texto) continue;
+    const t = _normTxtImportar(texto);
+    if (t.includes('GUARDIA') || t.includes('LUNES') || t.includes('HS')) { nota = texto; break; }
+  }
+  return { titulo, nota };
+}
+
+function _parsearExcelGuardiasPasiva(workbook) {
+  for (const nombreHoja of workbook.SheetNames) {
+    const filas = _leerHojaComoMatriz(workbook.Sheets[nombreHoja]);
+    for (let f = 0; f < Math.min(filas.length, 15); f++) {
+      const mapa = _detectarColumnasGuardiasPasiva(filas[f]);
+      if (mapa.nombre !== undefined && mapa.desde !== undefined && mapa.hasta !== undefined) {
+        const datos = [];
+        let r = f + 1;
+        for (; r < filas.length; r++) {
+          const fila = filas[r];
+          if (!_filaTieneContenido(fila)) break;
+          if (_esFilaDuplicadaDeHeader(fila, filas[f])) continue;
+          const jerarquia = String(fila[mapa.jerarquia] == null ? '' : fila[mapa.jerarquia]).trim();
+          const nombre = String(fila[mapa.nombre] == null ? '' : fila[mapa.nombre]).trim().replace(/\s*\n\s*/g, ' ');
+          const desde = _formatearFechaCeldaExcel(fila[mapa.desde]);
+          const hasta = _formatearFechaCeldaExcel(fila[mapa.hasta]);
+          const telefono = mapa.telefono !== undefined ? String(fila[mapa.telefono] == null ? '' : fila[mapa.telefono]).trim() : '';
+          if (!nombre && !desde && !hasta) continue;
+          datos.push({ jerarquia, nombre, desde, hasta, telefono });
+        }
+        const { titulo, nota } = _detectarTituloYNotaGuardiasPasiva(filas, f, r);
+        return { ok: true, hoja: nombreHoja, filas: datos, titulo, nota };
+      }
+    }
+  }
+  return { ok: false };
+}
+
+function uiAbrirImportarExcelGuardiasPasiva() {
+  cerrarModalImportarExcel();
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'modalImportarExcel';
+  modal.innerHTML = `
+    <div class="modal-caja ancho">
+      <div class="modal-header">
+        <h3>Actualizar tabla — Guardias Pasiva</h3>
+        <button type="button" onclick="cerrarModalImportarExcel()">✕</button>
+      </div>
+      <div class="modal-campos">
+        <p style="font-size:12.5px; color:var(--gris-700); margin-top:0;">
+          Se buscan las columnas <strong>Jer.</strong>, <strong>Apellido y Nombre</strong>, <strong>Desde</strong>, <strong>Hasta</strong> y <strong>Teléfono</strong> por su nombre de encabezado (acepta el mismo formato que la planilla Word/Excel que mandan todos los meses). Si el archivo trae además el título ("Guardias Pasiva mes de ...") y la nota al pie, también se actualizan.
+          Al confirmar, esta importación <strong>reemplaza todas las filas que ya están cargadas</strong>.
+        </p>
+        ${_construirZonaCargaExcel('inputExcelGuardiasPasiva')}
+        <div id="previaExcelGuardiasPasiva" style="margin-top:14px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secundario" type="button" onclick="cerrarModalImportarExcel()">Cancelar</button>
+        <button class="btn-primario oculto" type="button" id="btnConfirmarImportarGuardiasPasiva">Reemplazar e importar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  let resultadoDetectado = null;
+  const previa = document.getElementById('previaExcelGuardiasPasiva');
+  const btnConfirmar = document.getElementById('btnConfirmarImportarGuardiasPasiva');
+
+  _activarZonaCargaExcel('inputExcelGuardiasPasiva', (arrayBuffer, errorLectura) => {
+    if (errorLectura) {
+      previa.innerHTML = `<div class="placeholder-panel">${esc(errorLectura)}</div>`;
+      btnConfirmar.classList.add('oculto');
+      resultadoDetectado = null;
+      return;
+    }
+    try {
+      const wb = XLSX.read(arrayBuffer, { type: 'array' });
+      const resultado = _parsearExcelGuardiasPasiva(wb);
+      if (!resultado.ok || !resultado.filas.length) {
+        previa.innerHTML = `<div class="placeholder-panel">No se encontraron columnas de Apellido y Nombre / Desde / Hasta reconocibles en este archivo.</div>`;
+        btnConfirmar.classList.add('oculto');
+        resultadoDetectado = null;
+        return;
+      }
+      resultadoDetectado = resultado;
+      previa.innerHTML = `
+        <p style="font-size:12.5px; font-weight:600; color:var(--azul-marino);">Se detectaron ${resultado.filas.length} fila(s) en la hoja "${esc(resultado.hoja)}"${resultado.titulo ? ` — título: "${esc(resultado.titulo)}"` : ''}:</p>
+        <div style="max-height:260px; overflow-y:auto;">${tablaConFilas(['Jer.', 'Apellido y Nombre', 'Desde', 'Hasta', 'Teléfono'], ['jerarquia', 'nombre', 'desde', 'hasta', 'telefono'], resultado.filas.slice(0, 50), null)}</div>
+        ${resultado.filas.length > 50 ? `<p style="font-size:11.5px; color:var(--gris-500);">Mostrando las primeras 50 de ${resultado.filas.length}.</p>` : ''}`;
+      btnConfirmar.classList.remove('oculto');
+    } catch (err) {
+      previa.innerHTML = `<div class="placeholder-panel">No se pudo leer el archivo (¿es un .xlsx válido?).</div>`;
+      btnConfirmar.classList.add('oculto');
+      resultadoDetectado = null;
+    }
+  });
+
+  btnConfirmar.addEventListener('click', () => {
+    if (!resultadoDetectado) return;
+    const actuales = D.oficinas.guardiasPasiva.filas.length;
+    const aviso = actuales
+      ? `Esto va a reemplazar las ${actuales} fila(s) que ya hay cargadas en Guardias Pasiva por las ${resultadoDetectado.filas.length} del Excel. ¿Confirmás?`
+      : `¿Confirmás importar ${resultadoDetectado.filas.length} fila(s) a Guardias Pasiva?`;
+    if (!confirm(aviso)) return;
+    D.oficinas.guardiasPasiva.filas = resultadoDetectado.filas;
+    if (resultadoDetectado.titulo) D.oficinas.guardiasPasiva.titulo = resultadoDetectado.titulo;
+    if (resultadoDetectado.nota) D.oficinas.guardiasPasiva.nota = resultadoDetectado.nota;
+    persistirDatosGuardia();
+    cerrarModalImportarExcel();
+    refrescarPestanaActual();
+  });
+}
+
 // ---------- Documentación: hoja con 3 secciones apiladas ----------
 
 function _mapearEncabezados(headerRow, reglas) {

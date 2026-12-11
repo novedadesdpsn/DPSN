@@ -152,7 +152,8 @@ function normalizarOficinas() {
     controlGestion: { filas: [] },
     divisionNavegacion: { filas: [] },
     sinDefinir1: {},
-    registroNacionalBuques: { filas: filasRNBUVacias() }
+    registroNacionalBuques: { filas: filasRNBUVacias() },
+    guardiasPasiva: { titulo: 'GUARDIAS PASIVA', nota: 'Las guardias son de Lunes a Domingo -inclusive- de 1800 hs a 0800 hs', filas: [] }
   });
 
   const o = DATOS_EJEMPLO.oficinas;
@@ -200,6 +201,12 @@ function normalizarOficinas() {
       o.registroNacionalBuques.filas.seleccionarRnbuTnav = { nroOrden: 4, matr: 0, tran: 0, vent: 0, medJud: 0, cbioMotor: 0, otros: 0 };
       corregido = true;
     }
+  }
+  if (!o.guardiasPasiva || !Array.isArray(o.guardiasPasiva.filas)) {
+    // Sección nueva "Guardias Pasiva": se agrega vacía, lista para cargar
+    // manualmente o importar desde Excel.
+    o.guardiasPasiva = { titulo: 'GUARDIAS PASIVA', nota: 'Las guardias son de Lunes a Domingo -inclusive- de 1800 hs a 0800 hs', filas: [] };
+    corregido = true;
   }
   if (o.sinDefinir2) { delete o.sinDefinir2; corregido = true; }
   return corregido;

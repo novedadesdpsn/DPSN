@@ -541,10 +541,31 @@ function renderOficinas() {
       <div class="placeholder-panel">Estructura pendiente de definir — avisen qué necesitan cargar acá y la armamos.</div>
     </div>`;
 
+  // Guardias Pasiva — tabla con encabezado/nota editables + alta manual + importación desde Excel
+  const gp = D.oficinas.guardiasPasiva;
+  const bloqueGuardiasPasiva = `
+    <div class="tarjeta" id="bloqueGuardiasPasiva">
+      <h2>${esc(gp.titulo || 'Guardias Pasiva')} <button class="btn-secundario no-imprimir" type="button" onclick="imprimirBloqueOficina('bloqueGuardiasPasiva')">Imprimir</button></h2>
+      ${!SOLO_LECTURA_ACTUAL ? `
+        <div class="no-imprimir" style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="btn-secundario" type="button" onclick="uiAgregarFilaGuardiaPasiva()">+ Ingreso manual</button>
+          <button class="btn-secundario" type="button" onclick="uiAbrirImportarExcelGuardiasPasiva()">⇪ Actualizar tabla (Excel)</button>
+          <button class="btn-secundario" type="button" onclick="uiEditarEncabezadoGuardiaPasiva()">✎ Editar título / nota</button>
+        </div>` : ''}
+      ${gp.filas.length
+        ? tablaConFilas(['Jer.', 'Apellido y Nombre', 'Desde', 'Hasta', 'Teléfono'],
+            ['jerarquia', 'nombre', 'desde', 'hasta', 'telefono'],
+            gp.filas, idx => `eliminarFilaGuardiaPasiva(${idx})`,
+            { onEditar: idx => `uiEditarFilaGuardiaPasiva(${idx})`, anchos: ['8%', '37%', '16%', '16%', '23%'] })
+        : '<div class="placeholder-panel">Sin guardias cargadas.</div>'}
+      ${gp.nota ? `<p style="font-size:12.5px; color:var(--gris-700); margin-top:12px;">${esc(gp.nota)}</p>` : ''}
+    </div>`;
+
   return bloqueDocumentacion +
     bloqueSimple('controlGestion', 'bloqueControlGestion', 'Control de Gestión') +
     bloqueSimple('divisionNavegacion', 'bloqueDivisionNavegacion', 'División Navegación') +
     bloqueRNBU +
+    bloqueGuardiasPasiva +
     bloqueSinDefinir('bloqueSinDefinir1', 'Sin Definir');
 }
 

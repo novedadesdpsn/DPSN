@@ -167,3 +167,49 @@ function actualizarCeldaRNBU(filaClave, columna, valor) {
   persistirDatosGuardia();
   refrescarPestanaActual();
 }
+
+// ---------- Guardias Pasiva ----------
+const CAMPOS_GUARDIA_PASIVA = [
+  { id: 'jerarquia', label: 'Jer.' },
+  { id: 'nombre', label: 'Apellido y Nombre' },
+  { id: 'desde', label: 'Desde' },
+  { id: 'hasta', label: 'Hasta' },
+  { id: 'telefono', label: 'Teléfono' }
+];
+
+function uiAgregarFilaGuardiaPasiva() {
+  abrirModalFormulario('Agregar guardia pasiva', CAMPOS_GUARDIA_PASIVA, {}, (datos) => {
+    D.oficinas.guardiasPasiva.filas.push(datos);
+    persistirDatosGuardia();
+    refrescarPestanaActual();
+  });
+}
+
+function uiEditarFilaGuardiaPasiva(indice) {
+  const actual = D.oficinas.guardiasPasiva.filas[indice];
+  abrirModalFormulario('Editar guardia pasiva', CAMPOS_GUARDIA_PASIVA, actual, (datos) => {
+    D.oficinas.guardiasPasiva.filas[indice] = datos;
+    persistirDatosGuardia();
+    refrescarPestanaActual();
+  });
+}
+
+function eliminarFilaGuardiaPasiva(indice) {
+  if (!confirm('¿Eliminar esta fila?')) return;
+  D.oficinas.guardiasPasiva.filas.splice(indice, 1);
+  persistirDatosGuardia();
+  refrescarPestanaActual();
+}
+
+function uiEditarEncabezadoGuardiaPasiva() {
+  const actual = D.oficinas.guardiasPasiva;
+  abrirModalFormulario('Editar encabezado — Guardias Pasiva', [
+    { id: 'titulo', label: 'Título (ej: GUARDIAS PASIVA MES DE DICIEMBRE)' },
+    { id: 'nota', label: 'Nota al pie', tipo: 'textarea' }
+  ], actual, (datos) => {
+    D.oficinas.guardiasPasiva.titulo = datos.titulo.trim();
+    D.oficinas.guardiasPasiva.nota = datos.nota.trim();
+    persistirDatosGuardia();
+    refrescarPestanaActual();
+  });
+}

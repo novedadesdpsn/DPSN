@@ -235,6 +235,17 @@ const DATOS_EJEMPLO = {
         corregirDatosSib: { nroOrden: 10, matr: 0, tran: 0, vent: 0, medJud: 0, cbioMotor: 0, otros: 0 },
         darSalida:    { nroOrden: 11, matr: 0, tran: 0, vent: 0, medJud: 0, cbioMotor: 0, otros: 0 }
       }
+    },
+    guardiasPasiva: {
+      titulo: 'GUARDIAS PASIVA MES DE DICIEMBRE',
+      nota: 'Las guardias son de Lunes a Domingo -inclusive- de 1800 hs a 0800 hs',
+      filas: [
+        { jerarquia: 'OP', nombre: 'FERREYRA FERNANDO ADRIAN', desde: '03/12/2026', hasta: '06/12/2026', telefono: '03794-15691477' },
+        { jerarquia: 'OP', nombre: 'CASCO, EVELYN ADELAIDA', desde: '07/12/2026', hasta: '13/12/2026', telefono: '03794-15073397' },
+        { jerarquia: 'OP', nombre: 'BORDIGONI, IVANNA LUCIA', desde: '14/12/2026', hasta: '20/12/2026', telefono: '011-1564748004' },
+        { jerarquia: 'OP', nombre: 'DA ROSA, PAULA JOHANA', desde: '21/12/2026', hasta: '27/12/2026', telefono: '03757-15515482' },
+        { jerarquia: 'OP', nombre: 'BENITEZ, NANCY LORENA', desde: '28/12/2026', hasta: '03/01/2027', telefono: '03757-15670761' }
+      ]
     }
   },
 
