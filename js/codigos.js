@@ -2,7 +2,7 @@
 // CÓDIGOS DE MEDIDAS ADOPTADAS
 // ============================================================
 const CODIGOS_MEDIDAS = [
-  { codigo: "00", descripcion: "No se adoptaron." },
+  { codigo: "00", descripcion: "No se adoptaron medidas." },
   { codigo: "10", descripcion: "Deficiencias subsanadas." },
   { codigo: "15", descripcion: "Deficiencias a ser subsanadas en el próximo puerto o cumplidas al reingreso a aguas jurisdiccionales." },
   { codigo: "16", descripcion: "Deficiencias a ser subsanadas en un plazo de 14 días." },
