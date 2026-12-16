@@ -248,6 +248,133 @@ function uiAbrirImportarExcelGuardiasPasiva() {
   });
 }
 
+// ---------- Otros: Buques y Artefactos con Situación Particular ----------
+
+function _detectarColumnasCasosBuques(headerRow) {
+  const mapa = {};
+  (headerRow || []).forEach((h, i) => {
+    const t = _normTxtImportar(h);
+    if (!t) return;
+    if (mapa.dependencia === undefined && (t.includes('DEPEND') || t.includes('CUATRI') || t === 'DEP' || t === 'DEP.')) mapa.dependencia = i;
+    else if (mapa.nombre === undefined && (t.includes('NOMBRE') || t.includes('BUQUE'))) mapa.nombre = i;
+    else if (mapa.matricula === undefined && t.includes('MATRIC')) mapa.matricula = i;
+    else if (mapa.bandera === undefined && t.includes('BANDERA')) mapa.bandera = i;
+    else if (mapa.caracteristicas === undefined && t.includes('CARACTER')) mapa.caracteristicas = i;
+    else if (mapa.fechaInicio === undefined && t.includes('FECHA')) mapa.fechaInicio = i;
+    else if (mapa.situacion === undefined && t.includes('SITUAC')) mapa.situacion = i;
+    else if (mapa.observaciones === undefined && t.includes('OBSERVAC')) mapa.observaciones = i;
+  });
+  return mapa;
+}
+
+function _parsearExcelCasosBuques(workbook) {
+  for (const nombreHoja of workbook.SheetNames) {
+    const filas = _leerHojaComoMatriz(workbook.Sheets[nombreHoja]);
+    for (let f = 0; f < Math.min(filas.length, 15); f++) {
+      const mapa = _detectarColumnasCasosBuques(filas[f]);
+      if (mapa.nombre !== undefined && mapa.situacion !== undefined) {
+        const datos = [];
+        for (let r = f + 1; r < filas.length; r++) {
+          const fila = filas[r];
+          if (!_filaTieneContenido(fila)) break;
+          if (_esFilaDuplicadaDeHeader(fila, filas[f])) continue;
+          const leer = (idx) => idx === undefined ? '' : String(fila[idx] == null ? '' : fila[idx]).trim().replace(/\s*\n\s*/g, ' ');
+          const nombre = leer(mapa.nombre);
+          const situacion = leer(mapa.situacion);
+          if (!nombre && !situacion) continue;
+          datos.push({
+            dependencia: leer(mapa.dependencia),
+            nombre,
+            matricula: leer(mapa.matricula),
+            bandera: leer(mapa.bandera),
+            caracteristicas: leer(mapa.caracteristicas),
+            fechaInicio: mapa.fechaInicio !== undefined ? (_formatearFechaCeldaExcel(fila[mapa.fechaInicio]) || leer(mapa.fechaInicio)) : '',
+            situacion,
+            observaciones: leer(mapa.observaciones)
+          });
+        }
+        return { ok: true, hoja: nombreHoja, filas: datos };
+      }
+    }
+  }
+  return { ok: false };
+}
+
+function uiAbrirImportarExcelCasosBuques() {
+  cerrarModalImportarExcel();
+  const columnas = ['Dep.', 'Nombre', 'Matrícula', 'Bandera', 'Características', 'Fecha inicio', 'Situación', 'Observaciones'];
+  const campos = ['dependencia', 'nombre', 'matricula', 'bandera', 'caracteristicas', 'fechaInicio', 'situacion', 'observaciones'];
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'modalImportarExcel';
+  modal.innerHTML = `
+    <div class="modal-caja ancho">
+      <div class="modal-header">
+        <h3>Actualizar tabla — Buques y Artefactos con Situación Particular</h3>
+        <button type="button" onclick="cerrarModalImportarExcel()">✕</button>
+      </div>
+      <div class="modal-campos">
+        <p style="font-size:12.5px; color:var(--gris-700); margin-top:0;">
+          Se buscan las columnas <strong>Dependencia</strong>, <strong>Nombre</strong>, <strong>Matrícula</strong>, <strong>Bandera</strong>, <strong>Características</strong>, <strong>Fecha inicio</strong>, <strong>Situación</strong> y <strong>Observaciones</strong> por su nombre de encabezado, en cualquier orden.
+          Al confirmar, esta importación <strong>reemplaza todos los casos que ya están cargados</strong>.
+        </p>
+        ${_construirZonaCargaExcel('inputExcelCasosBuques')}
+        <div id="previaExcelCasosBuques" style="margin-top:14px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secundario" type="button" onclick="cerrarModalImportarExcel()">Cancelar</button>
+        <button class="btn-primario oculto" type="button" id="btnConfirmarImportarCasosBuques">Reemplazar e importar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  let resultadoDetectado = null;
+  const previa = document.getElementById('previaExcelCasosBuques');
+  const btnConfirmar = document.getElementById('btnConfirmarImportarCasosBuques');
+
+  _activarZonaCargaExcel('inputExcelCasosBuques', (arrayBuffer, errorLectura) => {
+    if (errorLectura) {
+      previa.innerHTML = `<div class="placeholder-panel">${esc(errorLectura)}</div>`;
+      btnConfirmar.classList.add('oculto');
+      resultadoDetectado = null;
+      return;
+    }
+    try {
+      const wb = XLSX.read(arrayBuffer, { type: 'array' });
+      const resultado = _parsearExcelCasosBuques(wb);
+      if (!resultado.ok || !resultado.filas.length) {
+        previa.innerHTML = `<div class="placeholder-panel">No se encontraron columnas de Nombre / Situación reconocibles en este archivo.</div>`;
+        btnConfirmar.classList.add('oculto');
+        resultadoDetectado = null;
+        return;
+      }
+      resultadoDetectado = resultado;
+      previa.innerHTML = `
+        <p style="font-size:12.5px; font-weight:600; color:var(--azul-marino);">Se detectaron ${resultado.filas.length} caso(s) en la hoja "${esc(resultado.hoja)}":</p>
+        <div style="max-height:260px; overflow-y:auto;">${tablaConFilas(columnas, campos, resultado.filas.slice(0, 50), null)}</div>
+        ${resultado.filas.length > 50 ? `<p style="font-size:11.5px; color:var(--gris-500);">Mostrando los primeros 50 de ${resultado.filas.length}.</p>` : ''}`;
+      btnConfirmar.classList.remove('oculto');
+    } catch (err) {
+      previa.innerHTML = `<div class="placeholder-panel">No se pudo leer el archivo (¿es un .xlsx válido?).</div>`;
+      btnConfirmar.classList.add('oculto');
+      resultadoDetectado = null;
+    }
+  });
+
+  btnConfirmar.addEventListener('click', () => {
+    if (!resultadoDetectado) return;
+    const actuales = D.otros.casosBuques.filas.length;
+    const aviso = actuales
+      ? `Esto va a reemplazar los ${actuales} caso(s) que ya hay cargados por los ${resultadoDetectado.filas.length} del Excel. ¿Confirmás?`
+      : `¿Confirmás importar ${resultadoDetectado.filas.length} caso(s)?`;
+    if (!confirm(aviso)) return;
+    D.otros.casosBuques.filas = resultadoDetectado.filas;
+    persistirDatosGuardia();
+    cerrarModalImportarExcel();
+    refrescarPestanaActual();
+  });
+}
+
 // ---------- Documentación: hoja con 3 secciones apiladas ----------
 
 function _mapearEncabezados(headerRow, reglas) {

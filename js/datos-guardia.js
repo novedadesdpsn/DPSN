@@ -212,6 +212,18 @@ function normalizarOficinas() {
   return corregido;
 }
 
+/** Asegura que exista la tabla de "Buques y Artefactos con Situación
+ * Particular" dentro de Otros, aunque lo guardado sea de antes de agregarla. */
+function normalizarOtros() {
+  let corregido = false;
+  if (!D.otros.porDependencia) { D.otros.porDependencia = {}; corregido = true; }
+  if (!D.otros.casosBuques || !Array.isArray(D.otros.casosBuques.filas)) {
+    D.otros.casosBuques = { titulo: 'Buques y Artefactos con Situación Particular', filas: [] };
+    corregido = true;
+  }
+  return corregido;
+}
+
 async function hidratarDatosGuardia() {
   if (DEMO_MODE) {
     const raw = localStorage.getItem(CLAVE_DATOS_GUARDIA);
@@ -225,7 +237,7 @@ async function hidratarDatosGuardia() {
     } else {
       persistirDatosGuardia();
     }
-    if (normalizarOficinas() || normalizarLicencias() || normalizarResumenPSC() || normalizarCursos()) persistirDatosGuardia();
+    if (normalizarOficinas() || normalizarLicencias() || normalizarResumenPSC() || normalizarCursos() || normalizarOtros()) persistirDatosGuardia();
     inicializarEstadoConocido();
     await cargarPrecargasPrivadas();
     return;
@@ -245,7 +257,7 @@ async function hidratarDatosGuardia() {
     }
   }));
 
-  if (normalizarOficinas() || normalizarLicencias() || normalizarResumenPSC() || normalizarCursos()) persistirDatosGuardia();
+  if (normalizarOficinas() || normalizarLicencias() || normalizarResumenPSC() || normalizarCursos() || normalizarOtros()) persistirDatosGuardia();
   inicializarEstadoConocido();
   await cargarPrecargasPrivadas();
   activarEscuchaEnVivo();
@@ -629,6 +641,52 @@ function uiEditarOtro(dependencia, indice) {
     D.otros.porDependencia[nuevaDep].push(actual.tipoBloque === 'texto'
       ? { tipoBloque: 'texto', titulo: datos.titulo, contenido: datos.contenido }
       : { ...actual, titulo: datos.titulo });
+    persistirDatosGuardia();
+    refrescarPestanaActual();
+  });
+}
+
+// ---------- Otros: Buques y Artefactos con Situación Particular (tabla) ----------
+const CAMPOS_CASO_BUQUE = [
+  { id: 'dependencia', label: 'Dependencia (cuatrigrama)' },
+  { id: 'nombre', label: 'Nombre' },
+  { id: 'matricula', label: 'Matrícula' },
+  { id: 'bandera', label: 'Bandera' },
+  { id: 'caracteristicas', label: 'Características', tipo: 'textarea' },
+  { id: 'fechaInicio', label: 'Fecha de inicio' },
+  { id: 'situacion', label: 'Situación', tipo: 'textarea' },
+  { id: 'observaciones', label: 'Observaciones', tipo: 'textarea' }
+];
+
+function uiAgregarFilaCasoBuque() {
+  abrirModalFormulario('Agregar caso — Buques y Artefactos', CAMPOS_CASO_BUQUE, {}, (datos) => {
+    D.otros.casosBuques.filas.push(datos);
+    persistirDatosGuardia();
+    refrescarPestanaActual();
+  });
+}
+
+function uiEditarFilaCasoBuque(indice) {
+  const actual = D.otros.casosBuques.filas[indice];
+  abrirModalFormulario('Editar caso — Buques y Artefactos', CAMPOS_CASO_BUQUE, actual, (datos) => {
+    D.otros.casosBuques.filas[indice] = datos;
+    persistirDatosGuardia();
+    refrescarPestanaActual();
+  });
+}
+
+function eliminarFilaCasoBuque(indice) {
+  if (!confirm('¿Eliminar este caso?')) return;
+  D.otros.casosBuques.filas.splice(indice, 1);
+  persistirDatosGuardia();
+  refrescarPestanaActual();
+}
+
+function uiEditarTituloCasosBuques() {
+  abrirModalFormulario('Editar título de la tabla', [
+    { id: 'titulo', label: 'Título' }
+  ], { titulo: D.otros.casosBuques.titulo }, (datos) => {
+    D.otros.casosBuques.titulo = datos.titulo.trim();
     persistirDatosGuardia();
     refrescarPestanaActual();
   });

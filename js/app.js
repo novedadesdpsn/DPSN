@@ -346,7 +346,28 @@ function renderTarjetaCaso(c, esSAR, dependencia, indice) {
 
 // ---------- Otros ----------
 function renderOtros() {
-  let html = `<div class="tarjeta"><h2>Otros</h2>`;
+  // Buques y Artefactos con Situación Particular — tabla corta, editable,
+  // con importación desde Excel (reemplaza ir acumulando un bloque de texto
+  // largo por cada buque/barcaza a la deriva, varado, hundido, etc.).
+  const cb = D.otros.casosBuques;
+  let bloqueCasosBuques = `
+    <div class="tarjeta" id="bloqueCasosBuques">
+      <h2>${esc(cb.titulo || 'Buques y Artefactos con Situación Particular')} <button class="btn-secundario no-imprimir" type="button" onclick="imprimirBloqueOficina('bloqueCasosBuques')">Imprimir</button></h2>
+      ${!SOLO_LECTURA_ACTUAL ? `
+        <div class="no-imprimir" style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="btn-secundario" type="button" onclick="uiAgregarFilaCasoBuque()">+ Ingreso manual</button>
+          <button class="btn-secundario" type="button" onclick="uiAbrirImportarExcelCasosBuques()">⇪ Actualizar tabla (Excel)</button>
+          <button class="btn-secundario" type="button" onclick="uiEditarTituloCasosBuques()">✎ Editar título</button>
+        </div>` : ''}
+      ${cb.filas.length
+        ? tablaConFilas(['Dep.', 'Nombre', 'Matrícula', 'Bandera', 'Características', 'Fecha inicio', 'Situación', 'Observaciones'],
+            ['dependencia', 'nombre', 'matricula', 'bandera', 'caracteristicas', 'fechaInicio', 'situacion', 'observaciones'],
+            cb.filas, idx => `eliminarFilaCasoBuque(${idx})`,
+            { onEditar: idx => `uiEditarFilaCasoBuque(${idx})`, anchos: ['6%', '12%', '8%', '8%', '20%', '8%', '18%', '20%'] })
+        : '<div class="placeholder-panel">Sin casos cargados.</div>'}
+    </div>`;
+
+  let html = bloqueCasosBuques + `<div class="tarjeta"><h2>Otros</h2>`;
   if (!SOLO_LECTURA_ACTUAL) {
     html += `
       <div style="display:flex; gap:10px; margin-bottom:12px;">

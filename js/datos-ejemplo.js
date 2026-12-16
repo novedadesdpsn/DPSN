@@ -149,6 +149,21 @@ const DATOS_EJEMPLO = {
       "SNIC": [
         { tipoBloque: "texto", titulo: "Fisura en forro de casco — B/M KAPADOKYA", contenido: "Fisura de unos 30 cm en banda de babor con egreso de agua de tanque de lastre, sin comprometer estabilidad ni seguridad del buque. Se solicitó inspección ERP especialidad Casco." }
       ]
+    },
+    // Tabla corta para seguimiento de buques/artefactos con situación
+    // particular (a la deriva, varados, hundidos, incendiados, etc.),
+    // en reemplazo de ir acumulando un bloque de texto largo por caso.
+    casosBuques: {
+      titulo: "Buques y Artefactos con Situación Particular",
+      filas: [
+        { dependencia: "CORR", nombre: 'B/T "A.C.S.A. 158"', matricula: "No inscripto", bandera: "Argentina", caracteristicas: "Buque Tanque (en lastre). Eslora 128,20 m, Manga 20,50 m, Puntal 8,95 m. Propietario: Sociedad Paraguay de Navegación S.A.", fechaInicio: "16/10/2026 14:20", situacion: "Varado en Km 1195 M.I.R.P. (fuera del canal de navegación)", observaciones: "Se notificó al Astillero Gutnisky y se efectuó comunicación con la Fiscalía Federal de Corrientes; labrado de acta. Continúa varado (act. 16/12)." },
+        { dependencia: "MPLA", nombre: 'B/P "MELLINO I"', matricula: "0379", bandera: "", caracteristicas: "Hundido en 7ma andana de Terminal II y III, apoyado en lecho marino (prof. aprox. 4 m), escora 75° a banda de estribor. Plan de Hundimiento en trámite (EX-2026-75336248-APN-MPLA#PNA).", fechaInicio: "27/11/2026 06:00 (aprox., verificar mes)", situacion: "Hundido, inactivo. En etapa administrativa (sin iniciar alistamiento)", observaciones: "MPF dispuso la imputación del propietario. Se detectó iridiscencia de hidrocarburos el 10/12; ESMP mantiene recorridas preventivas." },
+        { dependencia: "BSAS", nombre: 'B/P "TAE BAEK N.º 75"', matricula: "02364", bandera: "Argentina", caracteristicas: "Buque pesquero, amarrado y sin operar en Dna. \"E\" (arribado 18/11 desde Tandanor).", fechaInicio: "27/11/2026 16:30", situacion: "Foco ígneo contenido y extinguido", observaciones: "Interviene Juzgado Nacional en lo Criminal y Correccional Federal N.º 2. Se secuestró 1 soplete; pendiente resultado de pericias de bomberos." },
+        { dependencia: "BVIS", nombre: 'Barcaza "1514"', matricula: "01287", bandera: "Argentina", caracteristicas: "Carga general (en lastre). Eslora 60,00 m, Manga 12,20 m, Calado 1,50 m, Puntal 3,50 m. Propietario: Samuel Gutnisky S.A.", fechaInicio: "15/12/2026 13:00 (aprox., verificar mes)", situacion: "Varada en Km 1068 M.I.R.P. (zona de baja profundidad, fuera del canal)", observaciones: "Avisos a los navegantes emitidos." },
+        { dependencia: "BVIS", nombre: 'Barcaza "1270"', matricula: "01616", bandera: "Argentina", caracteristicas: "Tanque (en lastre). Eslora 59,50 m, Manga 10,97 m, Calado 1,50 m, Puntal 3,34 m. Propietario: Alta Comercial y de Transporte S.A.", fechaInicio: "22/11/2026 17:30 (aprox., verificar mes)", situacion: "Varada en Km 1095 M.D.R.P. (fuera del canal de navegación)", observaciones: "Fiscalía Federal de Corrientes Capital notificada; labrado de acta." },
+        { dependencia: "BVIS", nombre: 'Bza. "1502" + Artef. Naval "UROZZ"', matricula: "01241 / S/M", bandera: "Argentina", caracteristicas: "Bza.: carga general, Eslora 60,25 m, Manga 11 m, Puntal 3,65 m. Urozz: artefacto naval (constr. 1990), Eslora 107 m, Manga 14,5 m, Puntal 6,7 m. Propietario Bza.: Samuel Gutnisky S.A.I.C.", fechaInicio: "17/11/2026 10:30 (aprox., verificar mes)", situacion: "Ambas varadas y amarradas en forma precaria, Km 1013–1016 M.D.R.P.", observaciones: "Franqueo informado por buques en navegación (R/E \"CAVALIER IV\" y otros)." },
+        { dependencia: "ESQU", nombre: 'Barcaza "1521"', matricula: "01272", bandera: "Argentina", caracteristicas: "Eslora 60 m, Manga 12,2 m, Puntal 3,5 m. Propietario: Samuel Gutnisky S.A.I.C.", fechaInicio: "28/10/2026 13:30 (aprox., verificar mes)", situacion: "Varada en Km 628 M.D.R.P.", observaciones: "Investigación penal en curso (Fiscalía Federal Sta. Fe); intimación formal a síndico/propietario; se dispuso la elevación de los informes correspondientes." }
+      ]
     }
   },
 
