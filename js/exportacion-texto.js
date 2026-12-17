@@ -94,7 +94,7 @@ function textoCasosSAR() {
 }
 
 function textoOtros() {
-  return [{ titulo: 'Otros', contenido: { tipo: 'otros', porDependencia: D.otros.porDependencia } }];
+  return [{ titulo: 'Otros', contenido: { tipo: 'otros', porDependencia: D.otros.porDependencia, casosBuques: D.otros.casosBuques } }];
 }
 
 function textoOficinas() {

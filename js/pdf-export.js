@@ -496,13 +496,26 @@ function generarPDF(nombreArchivo, tituloVisible, subtitulo, secciones, opciones
     });
   }
 
-  function otrosPDF(porDependencia) {
+  function otrosPDF(porDependencia, casosBuques) {
+    if (casosBuques && casosBuques.filas && casosBuques.filas.length) {
+      const columnas = ['Dep.', 'Nombre', 'Matríc.', 'Bandera', 'Características', 'Fecha inicio', 'Situación', 'Observaciones'];
+      const anchos = [0.07, 0.12, 0.10, 0.11, 0.16, 0.11, 0.15, 0.18];
+      const filas = casosBuques.filas.map(f => [
+        f.dependencia || '—', f.nombre || '—', f.matricula || '—', f.bandera || '—',
+        f.caracteristicas || '—', f.fechaInicio || '—', f.situacion || '—', f.observaciones || '—'
+      ]);
+      tabla(columnas, filas, casosBuques.titulo || 'Buques y Artefactos con Situación Particular', anchos);
+      y += 10;
+    }
     const deps = Object.keys(porDependencia);
     if (!deps.length) {
-      doc.setFont('helvetica', 'italic');
-      doc.setFontSize(11);
-      doc.text('Sin novedades adicionales.', margen, y);
-      y += 16;
+      const yaHuboTabla = !!(casosBuques && casosBuques.filas && casosBuques.filas.length);
+      if (!yaHuboTabla) {
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(11);
+        doc.text('Sin novedades adicionales.', margen, y);
+        y += 16;
+      }
       return;
     }
     deps.forEach(dep => {
@@ -593,7 +606,7 @@ function generarPDF(nombreArchivo, tituloVisible, subtitulo, secciones, opciones
     } else if (c && c.tipo === 'casos') {
       casosPDF(c.bloque, c.esSAR);
     } else if (c && c.tipo === 'otros') {
-      otrosPDF(c.porDependencia);
+      otrosPDF(c.porDependencia, c.casosBuques);
     } else if (c && c.tipo === 'guardia') {
       guardiaPDF(c.saliente, c.entrante);
     } else if (c && c.tipo === 'tablas') {
